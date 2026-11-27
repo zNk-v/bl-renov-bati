@@ -10,6 +10,9 @@
    À marquer comme « événements clés » dans GA4 > Administration > Événements. */
 (function(){
   var GA_ID = 'G-W5XMHPL8M0';
+  // ID Google Ads (AW-XXXXXXXXXX), à coller après la création du compte.
+  // Vide : seul GA4 est chargé, rien ne change.
+  var ADS_ID = '';
   var KEY = 'cookieConsent';
   var MOIS = 30 * 24 * 3600 * 1000;
   var loaded = false;
@@ -31,18 +34,30 @@
     loaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function(){ dataLayer.push(arguments); };
+    // Mode consentement v2 (mode basique) : la balise ne se charge qu'après
+    // « Accepter » et transmet à Google l'état du consentement, exigé pour
+    // les annonceurs Google Ads dans l'UE.
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied',
+      ad_personalization: 'denied', analytics_storage: 'denied'
+    });
+    gtag('consent', 'update', {
+      ad_storage: 'granted', ad_user_data: 'granted',
+      ad_personalization: 'denied', analytics_storage: 'granted'
+    });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     document.head.appendChild(s);
     gtag('js', new Date());
     gtag('config', GA_ID);
+    if(ADS_ID) gtag('config', ADS_ID);
   }
 
   function supprimerCookiesGA(){
     document.cookie.split(';').forEach(function(c){
       var nom = c.split('=')[0].trim();
-      if(nom.indexOf('_ga') === 0){
+      if(nom.indexOf('_ga') === 0 || nom.indexOf('_gcl') === 0){
         var d = '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
         document.cookie = nom + d;
         document.cookie = nom + d + '; domain=.' + location.hostname.replace(/^www\./, '');
@@ -91,7 +106,7 @@
     box.setAttribute('aria-label', 'Gestion des cookies');
     box.innerHTML =
       '<div><strong>Cookies de mesure d\'audience</strong>' +
-      '<p>Avec votre accord, nous utilisons Google Analytics pour compter les visites et savoir quelles pages amènent des demandes de devis. Aucun cookie n\'est déposé si vous refusez. <a href="/confidentialite.html">En savoir plus</a></p></div>' +
+      '<p>Avec votre accord, nous utilisons Google Analytics et Google Ads pour compter les visites et savoir quelles pages et quelles annonces amènent des demandes de devis. Aucun cookie n\'est déposé si vous refusez. <a href="/confidentialite.html">En savoir plus</a></p></div>' +
       '<div class="bl-ck-btns"><button type="button" class="ck-refuse">Refuser</button><button type="button" class="ck-accept">Accepter</button></div>';
     document.body.appendChild(box);
     box.querySelector('.ck-accept').onclick = function(){
