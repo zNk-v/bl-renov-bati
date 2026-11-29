@@ -1,5 +1,5 @@
 /* ===== Formulaire « Brian vous rappelle » (toutes les pages) =====
-   Envoie la demande à /lead.php, qui prévient Brian par SMS.
+   Envoie la demande à /lead.php, qui l'envoie par e-mail à Sitaly (transmise à Brian par SMS).
    Anti-spam : champ piège « site_web » + délai minimum de 3 s.
    En cas d'échec, on affiche le numéro à appeler : aucune demande ne doit rester sans réponse. */
 (function(){
@@ -13,7 +13,7 @@
     if(!box) return;
     box.querySelector('strong').textContent = ok ? 'C’est noté !' : 'Oups, l’envoi n’a pas fonctionné';
     box.querySelector('p').textContent = ok
-      ? 'Brian a reçu votre demande par SMS. Il vous rappelle dans la journée, du lundi au samedi.'
+      ? 'Votre demande est bien partie. Brian vous rappelle dans la journée, du lundi au samedi.'
       : 'Appelez directement Brian au 06 43 14 22 97, il vous répond.';
     if(ok) form.style.display = 'none';
     box.style.display = 'block';
@@ -47,7 +47,7 @@
       .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
       .then(function(d){
         afficher(form, !!d.ok);
-        if(d.ok && window.blTrack) window.blTrack('generate_lead', {formulaire: 'rappel', canal: 'sms'});
+        if(d.ok && window.blTrack) window.blTrack('generate_lead', {formulaire: 'rappel', canal: 'email'});
       })
       .catch(function(){ afficher(form, false); })
       .finally(function(){ if(btn){ btn.disabled = false; btn.textContent = btn.dataset.label || 'Être rappelé'; } });
