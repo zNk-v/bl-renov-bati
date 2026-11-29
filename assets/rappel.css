@@ -1,0 +1,19 @@
+/* Formulaire « Brian vous rappelle », sous le bouton d'appel de la carte. */
+.rappel{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.rappel-titre{display:block;font-family:var(--f-head);font-weight:700;font-size:1.05rem;color:var(--ink);margin:0 0 4px}
+.rappel-sous{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.rappel form{display:grid;gap:10px}
+.rappel .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.rappel .r2{grid-template-columns:1fr}}
+.rappel label{display:block;font-weight:600;font-size:.85rem;color:var(--ink)}
+.rappel input,.rappel select{display:block;width:100%;margin-top:5px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:1rem;font-weight:400;background:var(--white);color:var(--ink)}
+.rappel input:focus,.rappel select:focus{outline:2px solid var(--brick);outline-offset:1px;border-color:var(--brick)}
+.rappel button{width:100%;margin-top:4px;padding:14px 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--white);color:var(--ink);font-family:var(--f-body);font-weight:700;font-size:1rem;cursor:pointer}
+.rappel button:hover{background:var(--ink);color:var(--white)}
+.rappel button:disabled{opacity:.6;cursor:wait}
+.rappel small{display:block;color:var(--muted);font-size:.8rem}
+.rappel small a{color:inherit}
+.rappel .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.rappel-ok{display:none;margin-top:4px;padding:14px 16px;border-radius:12px;background:rgba(192,73,44,.08);color:var(--ink)}
+.rappel-ok strong{display:block;font-family:var(--f-head);font-size:1.05rem;margin-bottom:4px}
+.rappel-ok p{margin:0;font-size:.93rem}
