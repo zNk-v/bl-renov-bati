@@ -24,7 +24,7 @@
   .hero-text .hero-cta{order:6}
   .hero-text .hero-dispo{order:7}
   .hero-fig img.ph{aspect-ratio:2/1}
-  .hero-fig .fig-badge{display:none}
+  .hero-fig .fig-badge{height:34px;left:10px;top:10px}
   .hero-note .sep,.hero-note .deca{display:none}
   .hero-fig figcaption{margin-top:6px;font-size:.8rem}
 }
@@ -34,3 +34,29 @@
 /* Avis Google sur les pages de service */
 .avis-bloc .grid3{margin-top:26px}
 .avis-bloc .review-cta{margin-top:22px}
+/* En-tête mobile : le badge décennale (repris sur la photo) poussait le numéro hors de l'écran */
+@media(max-width:600px){.hd-right .hd-badge{display:none!important}}
+@media(max-width:420px){.hd>a img{height:26px;width:auto}.hd-call{font-size:.95rem}}
+/* Avis Google : cartes au format de Google (photo de profil, nom, nombre d'avis, logo G, texte exact) */
+.g-sum{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:22px;padding:16px 20px;background:var(--white,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm,0 2px 8px rgba(0,0,0,.05))}
+.g-sum .g-logo{width:34px;height:34px;flex:none}
+.g-sum .g-score{font-family:var(--f-head);font-weight:800;font-size:2rem;line-height:1;color:var(--ink)}
+.g-sum .g-st{color:#FBBC04;font-size:1.15rem;letter-spacing:2px;display:block}
+.g-sum .g-count{font-size:.88rem;color:#5f6368}
+.g-sum .g-link{margin-left:auto;font-weight:600;color:#1a73e8;text-decoration:none;font-size:.95rem}
+.g-sum .g-link:hover{text-decoration:underline}
+.g-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:900px){.g-grid{grid-template-columns:1fr}}
+.g-rev{background:#fff;border:1px solid #dadce0;border-radius:14px;padding:18px 18px 16px;font-family:Roboto,Arial,var(--f-body),sans-serif;color:#202124;min-width:0}
+.g-rev .g-head{display:flex;align-items:center;gap:12px}
+.g-rev .g-av{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:#e8eaed}
+.g-rev .g-who{min-width:0;flex:1}
+.g-rev .g-name{display:block;font-weight:500;font-size:.95rem;color:#202124;overflow-wrap:anywhere}
+.g-rev .g-meta{display:block;font-size:.8rem;color:#70757a}
+.g-rev .g-icon{width:20px;height:20px;flex:none}
+.g-rev .g-rate{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.g-rev .g-stars{color:#FBBC04;letter-spacing:1px;font-size:1rem}
+.g-rev .g-date{font-size:.8rem;color:#70757a}
+.g-rev .g-txt{margin:0;font-size:.93rem;line-height:1.5;color:#3c4043;overflow-wrap:anywhere}
+.g-foot{margin-top:18px;font-size:.84rem;color:#5f6368}
+.g-foot a{color:#1a73e8}
