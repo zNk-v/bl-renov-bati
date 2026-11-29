@@ -15,14 +15,14 @@
 @media(max-width:860px){
   .hero{padding:30px 0 38px}
   .hero-grid{display:flex;flex-direction:column;align-items:stretch;gap:0}
-  .hero-text{display:contents}
-  .hero-text .crumb{order:1}
-  .hero-text h1{order:2;margin-bottom:12px}
-  .hero-text .hero-note{order:3;margin:0 0 16px}
-  .hero-fig{order:4;margin:0 0 18px}
-  .hero-text .hero-lead{order:5;margin-bottom:20px}
-  .hero-text .hero-cta{order:6}
-  .hero-text .hero-dispo{order:7}
+  .hero-grid .hero-text{display:contents}
+  .hero-grid .crumb{order:1}
+  .hero-grid h1{order:2;margin-bottom:12px}
+  .hero-grid .hero-note{order:3;margin:0 0 16px}
+  .hero-grid .hero-fig{order:4;margin:0 0 18px}
+  .hero-grid .hero-lead{order:5;margin-bottom:20px}
+  .hero-grid .hero-cta{order:6}
+  .hero-grid .hero-dispo{order:7}
   .hero-fig img.ph{aspect-ratio:2/1}
   .hero-fig .fig-badge{height:34px;left:10px;top:10px}
   .hero-note .sep,.hero-note .deca{display:none}
