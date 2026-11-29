@@ -1,0 +1,36 @@
+/* Haut de page des pages de service et de ville : pensé pour les visiteurs venus de Google Ads.
+   Mobile : titre, note Google, vraie photo de chantier, accroche courte, bouton d'appel, horaires de Brian. */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
+.hero-grid h1{max-width:none}
+.hero-note{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-4px 0 18px;font-size:.98rem;font-weight:600;color:var(--white)}
+.hero-note .stars{color:#E5A53B;letter-spacing:1px}
+.hero-note .sep{color:var(--on-dark-soft);font-weight:400}
+.hero-note a{color:inherit;text-decoration:none}
+.hero-dispo{margin:16px 0 0;font-size:.95rem;color:var(--on-dark-soft)}
+.hero-dispo b{color:var(--white);font-weight:600}
+.hero-fig{position:relative;margin:0}
+.hero-fig img.ph{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.35);background:#2a3346}
+.hero-fig .fig-badge{position:absolute;left:12px;top:12px;height:46px;width:auto;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.hero-fig figcaption{margin-top:9px;font-size:.84rem;color:var(--on-dark-soft)}
+@media(max-width:860px){
+  .hero{padding:30px 0 38px}
+  .hero-grid{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .hero-text{display:contents}
+  .hero-text .crumb{order:1}
+  .hero-text h1{order:2;margin-bottom:12px}
+  .hero-text .hero-note{order:3;margin:0 0 16px}
+  .hero-fig{order:4;margin:0 0 18px}
+  .hero-text .hero-lead{order:5;margin-bottom:20px}
+  .hero-text .hero-cta{order:6}
+  .hero-text .hero-dispo{order:7}
+  .hero-fig img.ph{aspect-ratio:2/1}
+  .hero-fig .fig-badge{display:none}
+  .hero-note .sep,.hero-note .deca{display:none}
+  .hero-fig figcaption{margin-top:6px;font-size:.8rem}
+}
+@media(max-width:520px){.hero-grid .hero-cta{flex-direction:column}.hero-grid .hero-cta .btn{width:100%}}
+/* Texte d'accroche complet, déplacé en tête de la première section */
+.intro-lead{font-size:1.08rem;max-width:68ch;margin:0 0 30px;color:var(--ink)}
+/* Avis Google sur les pages de service */
+.avis-bloc .grid3{margin-top:26px}
+.avis-bloc .review-cta{margin-top:22px}
