@@ -1,14 +1,13 @@
 <?php
-/* ===== Demande de rappel : e-mail gratuit (FormSubmit) à Sitaly, qui transmet à Brian =====
+/* ===== Demande de rappel : contrôle et journal =====
    Reçoit le formulaire « Brian vous rappelle » (POST JSON depuis assets/rappel.js).
    1. Enregistre la demande dans ../leads/AAAA-MM.csv (hors du site public), pour ne jamais en perdre une.
-   2. Envoie un e-mail via FormSubmit (gratuit). Hostinger ne peut pas envoyer : le domaine n'a pas de boîte mail.
-      L'e-mail contient un lien vers sms-brian.html, qui ouvre Messages avec le SMS pour Brian déjà écrit. */
+   2. L'e-mail part ensuite du navigateur du visiteur vers FormSubmit (assets/rappel.js) :
+      FormSubmit refuse les envois faits depuis le serveur Hostinger. */
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const FORMSUBMIT_ID = '9cfbdbd5d17d71f9bc438f6d9e4e248a';
 
 function reponse($code, $data) { http_response_code($code); echo json_encode($data); exit; }
 
@@ -56,34 +55,5 @@ if ($nbJour >= 30) reponse(429, ['ok' => false, 'raison' => 'limite']);
 $fh = @fopen($dossier . '/' . date('Y-m') . '.csv', 'a');
 if ($fh) { fputcsv($fh, [date('Y-m-d H:i:s'), $nom, $telAffiche, $ville, $travaux, $page], ';'); fclose($fh); }
 
-// 2. E-mail via FormSubmit (gratuit). L'identifiant remplace l'adresse e-mail, qui reste hors du dépôt public.
-//    Referer fixe : l'activation FormSubmit a été faite avec cette URL.
-$smsBrian = 'A rappeler : ' . $nom . ' ' . $telAffiche
-  . ($travaux !== '' ? ' - ' . $travaux : '')
-  . ($ville !== '' ? ' - ' . $ville : '')
-  . ' (site)';
-$ch = curl_init('https://formsubmit.co/ajax/' . FORMSUBMIT_ID);
-curl_setopt_array($ch, [
-  CURLOPT_POST => true,
-  CURLOPT_RETURNTRANSFER => true,
-  CURLOPT_TIMEOUT => 15,
-  CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json',
-    'Origin: https://lafleur-toiture.fr', 'Referer: https://lafleur-toiture.fr/ramonage.html'],
-  CURLOPT_POSTFIELDS => json_encode([
-    '_subject' => 'Rappel demandé : ' . $nom . ($ville !== '' ? ' (' . $ville . ')' : '') . ' - ' . $telAffiche,
-    '_template' => 'table',
-    'Nom' => $nom,
-    'Téléphone' => $telAffiche,
-    'Ville' => $ville ?: '-',
-    'Travaux' => $travaux ?: '-',
-    'Page' => $page,
-    'Transférer à Brian par SMS (appuyer sur le lien)' => 'https://lafleur-toiture.fr/sms-brian.html#' . rawurlencode($smsBrian),
-    'Texte du SMS' => $smsBrian,
-  ]),
-]);
-$rep = json_decode((string)curl_exec($ch), true);
-curl_close($ch);
-$ok = is_array($rep) && in_array($rep['success'] ?? '', [true, 'true'], true);
-if (!$ok) { error_log('lead.php FormSubmit : ' . json_encode($rep)); reponse(502, ['ok' => false, 'raison' => 'envoi']); }
 @file_put_contents($jourFile, $nbJour + 1);
 reponse(200, ['ok' => true]);
