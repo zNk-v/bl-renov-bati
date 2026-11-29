@@ -41,7 +41,33 @@
       var tel = chiffres.replace(/(\d{2})(?=\d)/g, '$1 ');
       var sms = 'A rappeler : ' + nom + ' ' + tel + (travaux ? ' - ' + travaux : '') + (ville ? ' - ' + ville : '') + ' (site)';
 
-      // 1. Journal sur le serveur (et contrôle anti-abus). S'il est en panne, on envoie quand même l'e-mail.
+      function envoyerEmail(){
+        // E-mail à Sitaly via FormSubmit (gratuit), avec le lien qui prépare le SMS pour Brian.
+        // keepalive : l'envoi continue même si le visiteur quitte la page (FormSubmit répond parfois en 30 à 60 s).
+        // FormData (et pas JSON) : pas de requête préalable CORS, plus sûr avec keepalive.
+        var fd = new FormData();
+        fd.append('_subject', 'Rappel demandé : ' + nom + (ville ? ' (' + ville + ')' : '') + ' - ' + tel);
+        fd.append('_template', 'table');
+        fd.append('Nom', nom);
+        fd.append('Téléphone', tel);
+        fd.append('Ville', ville || '-');
+        fd.append('Travaux', travaux || '-');
+        fd.append('Page', location.pathname);
+        fd.append('Transférer à Brian par SMS (appuyer sur le lien)', 'https://lafleur-toiture.fr/sms-brian.html#' + encodeURIComponent(sms));
+        fd.append('Texte du SMS', sms);
+        return fetch('https://formsubmit.co/ajax/' + FORMSUBMIT_ID, {
+          method: 'POST', keepalive: true, headers: {'Accept': 'application/json'}, body: fd
+        })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ return d.success === true || d.success === 'true'; })
+        .catch(function(){ return false; });
+      }
+      function succes(){
+        afficher(form, true);
+        if(window.blTrack) window.blTrack('generate_lead', {formulaire: 'rappel', canal: 'email'});
+      }
+
+      // 1. Journal sur le serveur (et contrôle anti-abus).
       fetch('/lead.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -50,33 +76,17 @@
           type_travaux: travaux, site_web: val(form, 'site_web'), page: location.pathname
         })
       })
-      .then(function(r){ if(r.status === 422 || r.status === 429) throw new Error('refus'); })
-      .catch(function(err){ if(err && err.message === 'refus') throw err; })
-      // 2. E-mail à Sitaly via FormSubmit (gratuit), avec le lien qui prépare le SMS pour Brian.
-      .then(function(){
-        return fetch('https://formsubmit.co/ajax/' + FORMSUBMIT_ID, {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-          body: JSON.stringify({
-            _subject: 'Rappel demandé : ' + nom + (ville ? ' (' + ville + ')' : '') + ' - ' + tel,
-            _template: 'table',
-            'Nom': nom,
-            'Téléphone': tel,
-            'Ville': ville || '-',
-            'Travaux': travaux || '-',
-            'Page': location.pathname,
-            'Transférer à Brian par SMS (appuyer sur le lien)': 'https://lafleur-toiture.fr/sms-brian.html#' + encodeURIComponent(sms),
-            'Texte du SMS': sms
-          })
-        });
+      .then(function(r){
+        if(r.status === 422 || r.status === 429){ afficher(form, false); return; }
+        var email = envoyerEmail();
+        // Demande enregistrée sur le serveur : on confirme tout de suite, l'e-mail suit en arrière-plan.
+        if(r.ok){ succes(); return; }
+        // Serveur en panne : on attend l'e-mail pour savoir si la demande est bien partie.
+        return email.then(function(ok){ if(ok) succes(); else afficher(form, false); });
       })
-      .then(function(r){ return r.json().catch(function(){ return {}; }); })
-      .then(function(d){
-        d = {ok: d.success === true || d.success === 'true'};
-        afficher(form, d.ok);
-        if(d.ok && window.blTrack) window.blTrack('generate_lead', {formulaire: 'rappel', canal: 'email'});
+      .catch(function(){
+        return envoyerEmail().then(function(ok){ if(ok) succes(); else afficher(form, false); });
       })
-      .catch(function(){ afficher(form, false); })
       .finally(function(){ if(btn){ btn.disabled = false; btn.textContent = btn.dataset.label || 'Être rappelé'; } });
     });
   }
