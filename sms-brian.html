@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SMS pour Brian</title>
+<style>body{font:18px/1.5 -apple-system,system-ui,sans-serif;max-width:480px;margin:40px auto;padding:0 20px;color:#1d1d1b}a{display:block;margin:20px 0;padding:16px;border-radius:12px;background:#c0492c;color:#fff;text-align:center;font-weight:700;text-decoration:none}p.t{padding:14px;background:#f6f3ee;border-radius:10px}</style>
+</head>
+<body>
+<!-- Lien des e-mails de demande de rappel : ouvre Messages avec le SMS pour Brian déjà écrit. -->
+<p>Le SMS pour Brian :</p>
+<p class="t" id="t"></p>
+<a id="l" href="sms:+33643142297">Ouvrir Messages</a>
+<script>
+  var t = '';
+  try { t = decodeURIComponent(location.hash.slice(1)).slice(0, 300); } catch (e) {}
+  document.getElementById('t').textContent = t;
+  var url = 'sms:+33643142297&body=' + encodeURIComponent(t);
+  document.getElementById('l').href = url;
+  if (t) location.href = url;
+</script>
+</body>
+</html>

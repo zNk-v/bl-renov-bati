@@ -1,16 +1,14 @@
 <?php
-/* ===== Demande de rappel : e-mail gratuit à Sitaly, qui transmet à Brian =====
+/* ===== Demande de rappel : e-mail gratuit (FormSubmit) à Sitaly, qui transmet à Brian =====
    Reçoit le formulaire « Brian vous rappelle » (POST JSON depuis assets/rappel.js).
    1. Enregistre la demande dans ../leads/AAAA-MM.csv (hors du site public), pour ne jamais en perdre une.
-   2. Envoie un e-mail via la fonction mail() de l'hébergeur (gratuit, sans compte ni clé).
-      L'e-mail contient un bouton qui ouvre Messages sur l'iPhone avec le SMS pour Brian déjà écrit. */
+   2. Envoie un e-mail via FormSubmit (gratuit). Hostinger ne peut pas envoyer : le domaine n'a pas de boîte mail.
+      L'e-mail contient un lien vers sms-brian.html, qui ouvre Messages avec le SMS pour Brian déjà écrit. */
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const DESTINATAIRE = 'contact@sitaly.fr';
-const EXPEDITEUR = 'site@lafleur-toiture.fr';
-const PORTABLE_BRIAN = '+33643142297';
+const FORMSUBMIT_ID = '9cfbdbd5d17d71f9bc438f6d9e4e248a';
 
 function reponse($code, $data) { http_response_code($code); echo json_encode($data); exit; }
 
@@ -58,40 +56,34 @@ if ($nbJour >= 30) reponse(429, ['ok' => false, 'raison' => 'limite']);
 $fh = @fopen($dossier . '/' . date('Y-m') . '.csv', 'a');
 if ($fh) { fputcsv($fh, [date('Y-m-d H:i:s'), $nom, $telAffiche, $ville, $travaux, $page], ';'); fclose($fh); }
 
-// 2. E-mail.
-function h($s) { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }
+// 2. E-mail via FormSubmit (gratuit). L'identifiant remplace l'adresse e-mail, qui reste hors du dépôt public.
+//    Referer fixe : l'activation FormSubmit a été faite avec cette URL.
 $smsBrian = 'A rappeler : ' . $nom . ' ' . $telAffiche
   . ($travaux !== '' ? ' - ' . $travaux : '')
   . ($ville !== '' ? ' - ' . $ville : '')
   . ' (site)';
-$lienSms = 'sms:' . PORTABLE_BRIAN . '&body=' . rawurlencode($smsBrian);
-$lienTel = 'tel:+33' . substr($chiffres, 1);
-$bouton = 'display:inline-block;padding:14px 20px;margin:6px 6px 6px 0;border-radius:10px;text-decoration:none;font-weight:700;font-size:16px';
-
-$html = '<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:16px;color:#1d1d1b;line-height:1.5">'
-  . '<p style="margin:0 0 12px"><b>Nouvelle demande de rappel</b> sur lafleur-toiture.fr</p>'
-  . '<table style="border-collapse:collapse;margin:0 0 16px">'
-  . '<tr><td style="padding:3px 14px 3px 0;color:#777">Nom</td><td><b>' . h($nom) . '</b></td></tr>'
-  . '<tr><td style="padding:3px 14px 3px 0;color:#777">Téléphone</td><td><b>' . h($telAffiche) . '</b></td></tr>'
-  . '<tr><td style="padding:3px 14px 3px 0;color:#777">Ville</td><td>' . h($ville ?: '-') . '</td></tr>'
-  . '<tr><td style="padding:3px 14px 3px 0;color:#777">Travaux</td><td>' . h($travaux ?: '-') . '</td></tr>'
-  . '<tr><td style="padding:3px 14px 3px 0;color:#777">Page</td><td>' . h($page) . '</td></tr>'
-  . '</table>'
-  . '<a href="' . h($lienSms) . '" style="' . $bouton . ';background:#c0492c;color:#fff">Transférer à Brian par SMS</a>'
-  . '<a href="' . h($lienTel) . '" style="' . $bouton . ';background:#fff;color:#1d1d1b;border:1.5px solid #1d1d1b">Appeler le client</a>'
-  . '<p style="margin:14px 0 0;color:#777;font-size:14px">Le premier bouton ouvre Messages avec le SMS pour Brian déjà écrit : il suffit d’appuyer sur Envoyer.<br>'
-  . 'Texte du SMS : ' . h($smsBrian) . '</p>'
-  . '</div>';
-
-$sujet = 'Rappel demandé : ' . $nom . ($ville !== '' ? ' (' . $ville . ')' : '') . ' - ' . $telAffiche;
-$entetes = implode("\r\n", [
-  'MIME-Version: 1.0',
-  'Content-Type: text/html; charset=UTF-8',
-  'Content-Transfer-Encoding: 8bit',
-  'From: =?UTF-8?B?' . base64_encode('Site Lafleur Toiture') . '?= <' . EXPEDITEUR . '>',
-  'Reply-To: ' . EXPEDITEUR,
+$ch = curl_init('https://formsubmit.co/ajax/' . FORMSUBMIT_ID);
+curl_setopt_array($ch, [
+  CURLOPT_POST => true,
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_TIMEOUT => 15,
+  CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json',
+    'Origin: https://lafleur-toiture.fr', 'Referer: https://lafleur-toiture.fr/ramonage.html'],
+  CURLOPT_POSTFIELDS => json_encode([
+    '_subject' => 'Rappel demandé : ' . $nom . ($ville !== '' ? ' (' . $ville . ')' : '') . ' - ' . $telAffiche,
+    '_template' => 'table',
+    'Nom' => $nom,
+    'Téléphone' => $telAffiche,
+    'Ville' => $ville ?: '-',
+    'Travaux' => $travaux ?: '-',
+    'Page' => $page,
+    'Transférer à Brian par SMS (appuyer sur le lien)' => 'https://lafleur-toiture.fr/sms-brian.html#' . rawurlencode($smsBrian),
+    'Texte du SMS' => $smsBrian,
+  ]),
 ]);
-$ok = @mail(DESTINATAIRE, '=?UTF-8?B?' . base64_encode($sujet) . '?=', $html, $entetes, '-f' . EXPEDITEUR);
-if (!$ok) { error_log('lead.php mail() a échoué'); reponse(502, ['ok' => false, 'raison' => 'envoi']); }
+$rep = json_decode((string)curl_exec($ch), true);
+curl_close($ch);
+$ok = is_array($rep) && in_array($rep['success'] ?? '', [true, 'true'], true);
+if (!$ok) { error_log('lead.php FormSubmit : ' . json_encode($rep)); reponse(502, ['ok' => false, 'raison' => 'envoi']); }
 @file_put_contents($jourFile, $nbJour + 1);
 reponse(200, ['ok' => true]);
