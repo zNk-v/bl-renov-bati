@@ -10,9 +10,10 @@
    À marquer comme « événements clés » dans GA4 > Administration > Événements. */
 (function(){
   var GA_ID = 'G-W5XMHPL8M0';
-  // ID Google Ads (AW-XXXXXXXXXX), à coller après la création du compte.
-  // Vide : seul GA4 est chargé, rien ne change.
-  var ADS_ID = '';
+  // ID Google Ads du compte 184-625-5531 (balise « Lafleur Toiture »).
+  // Les appels et les demandes de rappel remontent dans Google Ads par
+  // l'import GA4 (clic_appel, generate_lead) : pas de conversion Ads en double ici.
+  var ADS_ID = 'AW-18599794170';
   var KEY = 'cookieConsent';
   var MOIS = 30 * 24 * 3600 * 1000;
   var loaded = false;
@@ -91,7 +92,12 @@
     '.bl-ck button{font-family:var(--f-head,system-ui,sans-serif);font-weight:700;font-size:.95rem;padding:12px 22px;border-radius:10px;cursor:pointer;min-height:46px;border:2px solid var(--brick,#C0492C)}' +
     '.bl-ck .ck-refuse{background:var(--surface,#fff);color:var(--brick-dark,#9E3A22)}' +
     '.bl-ck .ck-accept{background:var(--brick,#C0492C);color:#fff}' +
-    '@media(max-width:600px){.bl-ck{left:8px;right:8px;bottom:8px;padding:16px}.bl-ck-btns{width:100%}.bl-ck button{flex:1}}';
+    '.bl-ck .ck-short{display:none}' +
+    // Mobile : bandeau sur une ligne, posé AU-DESSUS de la barre d'appel (.mbar)
+    // pour que le bouton « Appeler » reste visible avant tout choix.
+    '@media(max-width:760px){.bl-ck{left:8px;right:8px;bottom:8px;padding:10px 12px;gap:10px;flex-wrap:nowrap;border-radius:12px;box-shadow:0 8px 24px rgba(15,39,71,.16)}' +
+    '.bl-ck strong,.bl-ck .ck-long{display:none}.bl-ck .ck-short{display:block;font-size:.8rem;line-height:1.35}' +
+    '.bl-ck-btns{gap:6px}.bl-ck button{padding:7px 11px;min-height:40px;font-size:.85rem;border-width:2px}}';
 
   var box;
   function construireBandeau(){
@@ -106,7 +112,8 @@
     box.setAttribute('aria-label', 'Gestion des cookies');
     box.innerHTML =
       '<div><strong>Cookies de mesure d\'audience</strong>' +
-      '<p>Avec votre accord, nous utilisons Google Analytics et Google Ads pour compter les visites et savoir quelles pages et quelles annonces amènent des demandes de devis. Aucun cookie n\'est déposé si vous refusez. <a href="/confidentialite.html">En savoir plus</a></p></div>' +
+      '<p class="ck-long">Avec votre accord, nous utilisons Google Analytics et Google Ads pour compter les visites et savoir quelles pages et quelles annonces amènent des demandes de devis. Aucun cookie n\'est déposé si vous refusez. <a href="/confidentialite.html">En savoir plus</a></p>' +
+      '<p class="ck-short">Cookies de mesure Google, rien sans accord. <a href="/confidentialite.html">Détails</a></p></div>' +
       '<div class="bl-ck-btns"><button type="button" class="ck-refuse">Refuser</button><button type="button" class="ck-accept">Accepter</button></div>';
     document.body.appendChild(box);
     box.querySelector('.ck-accept').onclick = function(){
@@ -119,14 +126,30 @@
     return box;
   }
 
+  // Sur mobile, le bandeau se cale juste au-dessus de la barre d'appel fixe.
+  function placer(){
+    if(!box) return;
+    var bar = document.querySelector('.mbar'), h = 0;
+    if(bar){
+      var cs = getComputedStyle(bar);
+      if(cs.display !== 'none' && cs.position === 'fixed') h = bar.offsetHeight;
+    }
+    box.style.bottom = h ? (h + 8) + 'px' : '';
+  }
+  function montrer(){
+    construireBandeau().classList.add('show');
+    placer();
+    window.addEventListener('resize', placer);
+  }
+
   // Rouvre le bandeau (lien « Gérer les cookies »).
-  window.blCookies = function(){ construireBandeau().classList.add('show'); };
+  window.blCookies = montrer;
 
   function init(){
     var choix = lireChoix();
     if(choix === 'accept'){ chargerGA(); return; }
     if(choix === 'refuse') return;
-    construireBandeau().classList.add('show');
+    montrer();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
